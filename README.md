@@ -1,6 +1,6 @@
 # Sistema de Cobranza PWA
 
-Aplicación local, compacta y minimalista con tres pestañas: Clientes, KPI y Herramientas.
+Aplicación local para gestionar una cartera de clientes y sus indicadores semanales. La navegación principal contiene Dashboard, Cartera, Herramientas y Configuraciones.
 
 ## Ejecutar
 
@@ -25,6 +25,12 @@ Los datos se guardan localmente en IndexedDB del navegador. Usa siempre el mismo
 - CSV funciona sin conexión.
 - XLSX requiere que la librería SheetJS se haya cargado desde internet al menos una vez. Si no está disponible, usa CSV.
 - Las columnas `ID_Cliente`, `Visitado` y `Semana_Visitado` son administradas por la aplicación y no se sobrescriben al actualizar una referencia existente.
+- El resumen de saldo total usa la columna opcional `Saldo_Total`. Si el archivo no la incluye, Cartera indica “Sin dato”.
+- Los filtros de ciudad y última respuesta se habilitan cuando esas columnas vienen en el archivo importado.
+
+## Dashboard y configuraciones
+- El Dashboard presenta el avance de eficiencia, regresos, pase de 120 y visitas, junto con el siguiente tramo y el saldo que falta.
+- Configuraciones permite ajustar metas, tramos de puntos, pagos LIQI, jornada laboral, visitas y el prefijo telefónico de WhatsApp.
 
 ## WhatsApp
 La acción universal usa `wa.me`; la acción web usa `web.whatsapp.com`. El envío siempre se confirma en WhatsApp. Si hay WhatsApp y WhatsApp Business instalados, el sistema operativo decide o muestra el selector.
