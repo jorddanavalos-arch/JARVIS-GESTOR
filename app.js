@@ -80,7 +80,7 @@ function renderSettings(){
  (s.liqiAmounts||defaults.settings.liqiAmounts).forEach((value,i)=>f.elements.namedItem(`liqiAmount${i}`).value=value);
 }
 async function saveSettings(event){
- event.preventDefault();let fd=new FormData($('#settingsForm')),percent=name=>Number(fd.get(name))/100,number=name=>Number(fd.get(name));
+ event.preventDefault();let fd=new FormData($('#settingsForm')),number=name=>{let value=fd.get(name);return typeof value==='string'&&value.trim()!==''?Number(value):NaN},percent=name=>number(name)/100;
  let effTiers=[1,2,3,4].map(i=>percent(`effTier${i}`)),regTiers=[1,2,3,4].map(i=>percent(`regTier${i}`)),paseTiers=[1,2,3].map(i=>percent(`paseTier${i}`)),liqiAmounts=Array.from({length:10},(_,i)=>number(`liqiAmount${i}`));
  let increasing=values=>values.every((value,i)=>Number.isFinite(value)&&value>0&&value<1&&(i===0||value>values[i-1])),decreasing=values=>values.every((value,i)=>Number.isFinite(value)&&value>0&&value<1&&(i===0||value<values[i-1]));
  if(!increasing(effTiers)||!increasing(regTiers)||!decreasing(paseTiers))return toast('Revisa el orden de los tramos: eficiencia y regresos deben subir; pase de 120 debe bajar.');
