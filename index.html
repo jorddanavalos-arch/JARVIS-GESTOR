@@ -1,12 +1,25 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#111827"><title>Cobranza PWA</title>
-  <link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d10">
+  <title>Cobranza PWA</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top"><div><b>Cobranza</b><small id="periodo"></small></div><button id="installBtn" class="ghost hidden">Instalar</button></header>
+<header class="top">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">C</span>
+    <div><b>Cobranza</b><small id="periodo"></small></div>
+  </div>
+  <button id="installBtn" class="ghost hidden">Instalar</button>
+</header>
 <main>
 <section id="clientes" class="page active">
  <div class="toolbar"><div><h1>Clientes</h1><p>Gestión semanal de cartera</p></div><div class="actions"><label class="btn">Importar<input id="importFile" type="file" accept=".xlsx,.xls,.csv" hidden></label><button class="btn secondary" id="exportBtn">Exportar</button></div></div>
@@ -30,7 +43,11 @@
  <div id="toolContent"></div>
 </section>
 </main>
-<nav><button data-page="clientes" class="active">Clientes</button><button data-page="kpi">KPI</button><button data-page="herramientas">Herramientas</button></nav>
+<nav aria-label="Navegacion principal">
+  <button data-page="clientes" class="active" aria-label="Clientes"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>Clientes</span></button>
+  <button data-page="kpi" aria-label="KPI"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-4 3 3 5-7"/></svg></span><span>KPI</span></button>
+  <button data-page="herramientas" aria-label="Herramientas"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5-5l2.1 2.1-2.8 2.8-2.1-2.1a4 4 0 0 0 5 5l7.1 7.1a2 2 0 0 1-2.8 2.8l-7.1-7.1a4 4 0 0 0-5-5"/></svg></span><span>Herramientas</span></button>
+</nav>
 <dialog id="modal"><form method="dialog" id="modalForm"><div class="modal-head"><h2 id="modalTitle"></h2><button value="cancel" class="icon">×</button></div><div id="modalBody"></div><div class="modal-actions"><button value="cancel" class="btn secondary">Cancelar</button><button id="modalSave" value="default" class="btn">Guardar</button></div></form></dialog>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><script src="app.js"></script>
