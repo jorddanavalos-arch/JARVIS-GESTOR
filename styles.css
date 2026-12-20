@@ -301,9 +301,6 @@ dialog::backdrop{background:rgba(21,23,26,.48);backdrop-filter:blur(3px)}
 .top{gap:14px}
 .top .brand{margin-right:auto}
 .page{padding-bottom:48px}
-.update-notice{position:sticky;top:64px;z-index:9;display:flex;align-items:center;justify-content:center;gap:12px;padding:10px 16px;background:var(--accent-soft);border-bottom:1px solid var(--accent-border);color:var(--accent-ink);font-size:13px;font-weight:600}
-.update-notice[hidden]{display:none}
-.update-notice .btn{min-height:34px;padding:6px 11px;background:var(--accent);font-size:12px}
 .eyebrow{display:block;margin-bottom:8px;color:var(--accent);font-size:10px;font-weight:700;letter-spacing:.13em}
 .section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}
 .section-heading h2{margin:0;color:var(--ink);font-size:17px;letter-spacing:-.03em}
@@ -320,11 +317,7 @@ dialog::backdrop{background:rgba(21,23,26,.48);backdrop-filter:blur(3px)}
 .summary-card p{font-size:11px}
 .summary-primary{border-color:var(--accent-border);background:linear-gradient(135deg,var(--accent-soft),var(--card))}
 .indicator-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.indicator-card.size-wide{grid-column:1/-1}
 .indicator-card{padding:16px}
-.indicator-card.size-compact{padding:11px}
-.indicator-card.size-compact .indicator-rate{margin-top:10px;font-size:23px}
-.indicator-card.size-compact .indicator-breakdown{gap:6px}
 .indicator-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .indicator-top h3{margin:0;font-size:14px}
 .points-pill{white-space:nowrap;border-radius:20px;padding:5px 8px;background:var(--pill-bg);color:var(--pill-ink);font-size:10px;font-weight:700}
@@ -411,30 +404,8 @@ dialog::backdrop{background:rgba(21,23,26,.48);backdrop-filter:blur(3px)}
 .segment-panel.empty-state{padding:42px 18px}
 .segment-panel.empty-state b{color:var(--ink);font-size:15px}
 .segment-panel.empty-state p{margin-top:6px}
-.dashboard-preferences{max-width:900px}
-.dashboard-label-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 22px}
-.dashboard-label-fields label,.dashboard-item-row label{display:block;min-width:0;color:var(--muted);font-size:11px}
-.dashboard-label-fields label>span,.dashboard-item-row label>span{display:block;margin-bottom:5px}
-.dashboard-label-fields input,.dashboard-item-row input,.dashboard-item-row select{min-height:38px;padding:8px 10px}
-.settings-subheading{margin:0 0 9px;font-size:13px}
-.dashboard-item-row{display:grid;grid-template-columns:minmax(0,1fr) 120px auto;align-items:end;gap:10px;padding:11px 0;border-top:1px solid var(--line-soft)}
-.dashboard-item-title{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
-.dashboard-visibility{display:flex!important;align-items:center;gap:6px;padding:0 2px 9px;white-space:nowrap}
-.dashboard-visibility input{width:17px;height:17px;min-height:17px;margin:0;accent-color:var(--accent)}
-.dashboard-visibility span{margin:0!important}
-.dashboard-order-actions{display:flex;gap:5px}
-.dashboard-order-actions .btn{min-height:36px;width:38px;padding:5px}
-.dashboard-order-actions .btn:disabled{opacity:.4;cursor:not-allowed}
-.segment-metric-list{display:grid;gap:8px}
-.segment-metric-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-.segment-metric-row>div:first-child{display:grid;gap:4px;min-width:0}
-.segment-metric-row b{font-size:13px;overflow-wrap:anywhere}
-.segment-metric-row span{color:var(--muted);font-size:11px}
-.segment-metric-actions{display:flex;gap:6px;flex-shrink:0}
-.segment-metric-actions .btn{min-height:34px;padding:6px 10px;font-size:11px}
-.add-metric{justify-self:start;margin-top:4px}
-.settings-panel[data-settings-panel="metrics"]{padding-bottom:12px}
-.custom-indicator .points-pill{background:var(--accent-soft);color:var(--accent-ink)}
+.dashboard-preferences{max-width:760px}
+.indicator-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0}
 .setting-check{display:flex;align-items:center;gap:10px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:10px;color:var(--ink);cursor:pointer}
 .setting-check input{flex:0 0 18px;width:18px;min-height:18px;height:18px;margin:0;accent-color:var(--accent)}
 .setting-check span{font-size:13px}
@@ -460,7 +431,6 @@ dialog::backdrop{background:rgba(21,23,26,.48);backdrop-filter:blur(3px)}
   .section-heading{align-items:flex-start;margin-top:22px}
   .section-heading .btn{padding-inline:10px;font-size:11px}
   .indicator-grid{grid-template-columns:1fr}
-  .indicator-card.size-wide{grid-column:auto}
   .indicator-card{padding:15px}
   .result-panel{padding:14px}
   .result-metrics{grid-template-columns:1fr 1fr;gap:0 10px}
@@ -472,15 +442,7 @@ dialog::backdrop{background:rgba(21,23,26,.48);backdrop-filter:blur(3px)}
   .filters .filter-field input{grid-column:auto}
   .settings-grid{grid-template-columns:1fr}
   .settings-actions{grid-column:auto}
-  .dashboard-label-fields{grid-template-columns:1fr}
-  .dashboard-item-row{grid-template-columns:minmax(0,1fr) auto;align-items:end}
-  .dashboard-item-title{grid-column:1/-1}
-  .dashboard-size{grid-column:1}
-  .dashboard-order-actions{grid-column:2;grid-row:2}
-  .segment-metric-row{align-items:flex-start;flex-direction:column}
-  .segment-metric-actions{width:100%}
-  .segment-metric-actions .btn{flex:1}
-  .update-notice{top:64px;justify-content:space-between;font-size:11px}
+  .indicator-options{grid-template-columns:1fr}
   .settings-tab{padding-inline:11px;font-size:12px}
   .detail-grid{grid-template-columns:1fr 1fr}
   .modal-actions .btn{min-height:40px}
