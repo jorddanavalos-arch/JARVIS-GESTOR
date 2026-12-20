@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#0b0d10">
+  <meta name="theme-color" content="#f4f5f6">
   <title>Cobranza PWA</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -21,6 +21,9 @@
     <span class="brand-mark" aria-hidden="true">C</span>
     <div><b>Cobranza</b><small id="periodo"></small></div>
   </div>
+  <button id="themeToggle" class="theme-toggle" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar tema">
+    <span aria-hidden="true">☾</span><span class="theme-label">Oscuro</span>
+  </button>
   <button id="installBtn" class="ghost hidden">Instalar</button>
 </header>
 <main>
@@ -51,8 +54,22 @@
  <div id="toolContent"></div>
 </section>
 <section id="configuraciones" class="page">
- <div class="toolbar"><div><span class="eyebrow">PREFERENCIAS DEL SISTEMA</span><h1>Configuraciones</h1><p>Parámetros que afectan los cálculos del Dashboard</p></div></div>
- <form id="settingsForm" class="settings-grid">
+ <div class="toolbar"><div><span class="eyebrow">PREFERENCIAS DEL SISTEMA</span><h1>Configuraciones</h1><p>Métricas, presentación y controles avanzados</p></div></div>
+ <div class="settings-tabs" role="tablist" aria-label="Secciones de configuración">
+  <button class="settings-tab active" type="button" role="tab" aria-selected="true" data-settings-tab="metrics">Métricas</button>
+  <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="dashboard">Dashboard</button>
+  <button class="settings-tab" type="button" role="tab" aria-selected="false" data-settings-tab="developer">Desarrollador</button>
+ </div>
+ <section class="settings-panel" role="tabpanel" data-settings-panel="metrics">
+  <div class="subtabs settings-segments" role="tablist" aria-label="Segmentos de mora">
+   <button class="segment-tab active" type="button" role="tab" aria-selected="true" data-settings-segment="180">Mora 180</button>
+   <button class="segment-tab" type="button" role="tab" aria-selected="false" data-settings-segment="90">Mora 90</button>
+   <button class="segment-tab" type="button" role="tab" aria-selected="false" data-settings-segment="60">Mora 60</button>
+   <button class="segment-tab" type="button" role="tab" aria-selected="false" data-settings-segment="30">Mora 30</button>
+  </div>
+  <div class="segment-panel" data-segment-panel="180">
+   <div class="segment-intro"><b>Gestor de mora 180</b><span>Configuración actual de métricas y parámetros generales.</span></div>
+   <form id="settingsForm" class="settings-grid">
   <article class="settings-card"><h2>Metas e indicadores</h2><p>Configura los objetivos que se usan para calcular los resultados.</p>
    <label><span>Meta de eficiencia</span><div class="input-suffix"><input name="meta" type="number" step="0.01" min="0"><b>%</b></div></label>
    <label><span>Límite de pase de 120</span><div class="input-suffix"><input name="paseLimit" type="number" step="0.01" min="0"><b>%</b></div></label>
@@ -78,7 +95,42 @@
    <label><span>Prefijo internacional</span><input name="country" inputmode="numeric" placeholder="503"></label>
   </article>
   <div class="settings-actions"><button class="btn" type="submit">Guardar configuraciones</button></div>
- </form>
+   </form>
+  </div>
+  <div class="segment-panel empty-state" data-segment-panel="90" hidden>
+   <b>Gestor de mora 90</b><p>Panel reservado. Sus métricas y parámetros se definirán en una etapa posterior.</p>
+  </div>
+  <div class="segment-panel empty-state" data-segment-panel="60" hidden>
+   <b>Gestor de mora 60</b><p>Panel reservado. Sus métricas y parámetros se definirán en una etapa posterior.</p>
+  </div>
+  <div class="segment-panel empty-state" data-segment-panel="30" hidden>
+   <b>Gestor de mora 30</b><p>Panel reservado. Sus métricas y parámetros se definirán en una etapa posterior.</p>
+  </div>
+ </section>
+ <section class="settings-panel" role="tabpanel" data-settings-panel="dashboard" hidden>
+  <article class="settings-card dashboard-preferences">
+   <h2>Indicadores visibles</h2>
+   <p>Elige cuáles tarjetas de métricas aparecen en el Dashboard. Los cálculos y datos se conservan aunque ocultes una tarjeta.</p>
+   <form id="dashboardSettingsForm">
+    <div class="indicator-options">
+     <label class="setting-check"><input type="checkbox" name="dashboardIndicator" value="efficiency"><span>Eficiencia de cobranza</span></label>
+     <label class="setting-check"><input type="checkbox" name="dashboardIndicator" value="regressions"><span>Regresos</span></label>
+     <label class="setting-check"><input type="checkbox" name="dashboardIndicator" value="pass120"><span>Pase de 120</span></label>
+     <label class="setting-check"><input type="checkbox" name="dashboardIndicator" value="visits"><span>Visitas · cartera inicial</span></label>
+    </div>
+    <div class="settings-actions"><button class="btn" type="submit">Guardar vista del Dashboard</button></div>
+   </form>
+  </article>
+ </section>
+ <section class="settings-panel" role="tabpanel" data-settings-panel="developer" hidden>
+  <article class="settings-card developer-placeholder">
+   <span class="developer-status">PIN pendiente</span>
+   <h2>Panel de desarrollador</h2>
+   <p>Este espacio se reservará para administrar componentes y ajustes avanzados de la interfaz.</p>
+   <p>La edición de código y el PIN global quedan pendientes. Para compartir y validar un PIN entre dispositivos será necesario conectar un servicio seguro.</p>
+   <button class="btn secondary" type="button" disabled>Acceso avanzado pendiente</button>
+  </article>
+ </section>
 </section>
 </main>
 <button id="menuBackdrop" class="menu-backdrop" type="button" aria-label="Cerrar menú" hidden></button>

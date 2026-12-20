@@ -33,6 +33,8 @@ Los datos se guardan localmente en IndexedDB del navegador. Usa siempre el mismo
 ## Dashboard y configuraciones
 - El Dashboard presenta el avance de eficiencia, regresos, pase de 120 y visitas, junto con el siguiente tramo y el saldo que falta.
 - Configuraciones permite ajustar metas, tramos de puntos, pagos LIQI, jornada laboral, visitas y el prefijo telefónico de WhatsApp.
+- Configuraciones se organiza en Métricas (Mora 180 y paneles reservados para Mora 90/60/30), Dashboard (indicadores visibles) y Desarrollador (panel reservado; el PIN global aún no está configurado).
+- El tema claro/oscuro y los indicadores visibles se guardan localmente en el dispositivo. Para sincronizar preferencias o un PIN entre dispositivos hará falta un servicio remoto.
 
 ## WhatsApp
 La acción universal usa `wa.me`; la acción web usa `web.whatsapp.com`. El envío siempre se confirma en WhatsApp. Si hay WhatsApp y WhatsApp Business instalados, el sistema operativo decide o muestra el selector.
