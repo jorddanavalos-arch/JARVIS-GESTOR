@@ -1,10 +1,10 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const DB='cobranza-pwa', STORE='kv'; let state, deferredPrompt;
-const defaults={clients:[],daily:{},weeks:{},tools:{html:[],templates:[],links:[]},wa:{},settings:{country:'503',meta:0.0201,workdays:5.5,visitThreshold:.85,visitPrize:60,paseLimit:.14,effTiers:[.0201,.0251,.0301,.0351],regTiers:[.0601,.0801,.1001,.1301],paseTiers:[.14,.12,.10],liqiAmounts:[0,50,100,150,200,260,320,380,450,500]}};
+const defaults={clients:[],daily:{},weeks:{},tools:{html:[],templates:[],links:[]},wa:{},settings:{country:'503',meta:0.0201,workdays:5.5,visitThreshold:.85,visitPrize:60,paseLimit:.14,effTiers:[.0201,.0251,.0301,.0351],regTiers:[.0601,.0801,.1001,.1301],paseTiers:[.14,.12,.10],liqiAmounts:[0,50,100,150,200,260,320,380,450,500],theme:'light',dashboardIndicators:{efficiency:true,regressions:true,pass120:true,visits:true}}};
 function isoWeek(d=new Date()){let x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));let y=new Date(Date.UTC(x.getUTCFullYear(),0,1));let w=Math.ceil((((x-y)/86400000)+1)/7);return +`${x.getUTCFullYear()}${String(w).padStart(2,'0')}`}
 const currentWeek=()=>isoWeek(), dateKey=()=>new Date().toISOString().slice(0,10), uid=()=>crypto.randomUUID(), money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(+n||0), pct=n=>new Intl.NumberFormat('es',{style:'percent',minimumFractionDigits:2}).format(+n||0), num=n=>+n||0;
 function db(){return new Promise((res,rej)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function getState(){let d=await db();return new Promise((res,rej)=>{let r=d.transaction(STORE).objectStore(STORE).get('state');r.onsuccess=()=>{let saved=r.result;if(!saved)return res(structuredClone(defaults));res({...structuredClone(defaults),...saved,tools:{...structuredClone(defaults.tools),...saved.tools},settings:{...defaults.settings,...saved.settings}})};r.onerror=()=>rej(r.error)})}
+async function getState(){let d=await db();return new Promise((res,rej)=>{let r=d.transaction(STORE).objectStore(STORE).get('state');r.onsuccess=()=>{let saved=r.result;if(!saved)return res(structuredClone(defaults));res({...structuredClone(defaults),...saved,tools:{...structuredClone(defaults.tools),...saved.tools},settings:{...defaults.settings,...saved.settings,dashboardIndicators:{...defaults.settings.dashboardIndicators,...saved.settings?.dashboardIndicators}}})};r.onerror=()=>rej(r.error)})}
 async function save(){let d=await db();return new Promise(res=>{let t=d.transaction(STORE,'readwrite');t.objectStore(STORE).put(state,'state');t.oncomplete=res})}
 function toast(m){let t=$('#toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
 function clientReference(c){return fieldValue(c,['Numero de Cliente','No de Cliente'])||fieldValue(c,['Referencia'])||fieldValue(c,['Numero de credito','No de Credito','Num de Credito','Credito'])||fieldValue(c,['DUI'])}
@@ -22,7 +22,7 @@ function fieldValue(row,aliases){let key=findField(row,aliases);return key?row[k
 function escapeHTML(value){return String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
 function displayValue(value){if(value===null||value===undefined||value==='')return '—';if(typeof value==='object')return JSON.stringify(value);return String(value)}
 function metric(a,b,cls=''){return `<div class="metric"><span>${a}</span><strong class="${cls}">${b}</strong></div>`}
-async function render(){ $('#periodo').textContent=`Semana ${currentWeek()}`; renderClients(); renderDashboard(); renderTools(); renderSettings() }
+async function render(){ $('#periodo').textContent=`Semana ${currentWeek()}`; applyTheme(); renderClients(); renderDashboard(); renderTools(); renderSettings() }
 function selectFilter(id,label,values,selected='',disabled=false){return `<label class="filter-field"><span>${escapeHTML(label)}</span><select id="${escapeHTML(id)}" ${disabled?'disabled':''}><option value="">${disabled?'No disponible en Excel':'Todos'}</option>${values.map(v=>`<option value="${escapeHTML(v)}" ${String(v)===selected?'selected':''}>${escapeHTML(v)}</option>`).join('')}</select></label>`}
 function renderClients(){
  let all=state.clients.filter(validClient), totalField=all.map(c=>findField(c,['Saldo_Total'])).find(Boolean), totalBalance=totalField?all.reduce((sum,c)=>sum+num(c[totalField]),0):0, capital=all.reduce((sum,c)=>sum+num(fieldValue(c,['Saldo_Capital'])),0), required=all.reduce((sum,c)=>sum+num(fieldValue(c,['Saldo_Mora'])),0);
@@ -67,12 +67,14 @@ function renderDashboard(){
  let regNext=regTiers.find(t=>c.regPct===null||c.regPct<t),regGap=regNext===undefined?undefined:w.initialAmount>0?Math.max(0,regNext*w.initialAmount-c.regs):null;
  let paseNext=paseTiers.find(t=>c.pasePct===null||c.pasePct>t),paseGap=paseNext===undefined?undefined:w.cartera120>0?Math.max(0,num(w.pase120)-paseNext*w.cartera120):null;
  let visitTarget=state.settings.visitThreshold,visitGap=cv.pct===null?null:Math.max(0,Math.ceil(visitTarget*cv.total)-cv.visited);
- $('#dashboardIndicators').innerHTML=[
-  indicatorCard({title:'Eficiencia de cobranza',rate:c.eff,amountLabel:'Recuperación neta',amount:num(w.recovery),baseLabel:'Requerido 180',base:num(w.required),target:effNext,gap:effGap,gapLabel:'Falta recuperar',progress:effNext?c.eff/effNext*100:100,form:'cobranza',points:c.pEff}),
-  indicatorCard({title:'Regresos',rate:c.regPct,amountLabel:'Regresos acumulados',amount:c.regs,baseLabel:'Cartera inicial',base:num(w.initialAmount),target:regNext,gap:regGap,gapLabel:'Falta acumular',progress:regNext?c.regPct/regNext*100:100,form:'regresos',points:c.pReg}),
-  indicatorCard({title:'Pase de 120',rate:c.pasePct,amountLabel:'Pase registrado',amount:num(w.pase120),baseLabel:'Cartera 120',base:num(w.cartera120),target:paseNext,gap:paseGap,gapLabel:'Reducir pase en',progress:paseNext&&c.pasePct?paseNext/c.pasePct*100:100,form:'pase',points:c.pPase}),
-  indicatorCard({title:'Visitas · cartera inicial',rate:cv.pct,amountLabel:'Clientes visitados',amount:cv.visited,amountType:'count',baseLabel:'Clientes en cartera',base:cv.total,baseType:'count',target:visitTarget,gap:visitGap,gapLabel:'Visitas para la meta',gapType:'count',progress:visitTarget?cv.pct/visitTarget*100:100,points:money(prize),badgeLabel:'Premio'})
- ].join('');
+ let visible=state.settings.dashboardIndicators||defaults.settings.dashboardIndicators;
+ let indicators=[
+  ['efficiency',indicatorCard({title:'Eficiencia de cobranza',rate:c.eff,amountLabel:'Recuperación neta',amount:num(w.recovery),baseLabel:'Requerido 180',base:num(w.required),target:effNext,gap:effGap,gapLabel:'Falta recuperar',progress:effNext?c.eff/effNext*100:100,form:'cobranza',points:c.pEff})],
+  ['regressions',indicatorCard({title:'Regresos',rate:c.regPct,amountLabel:'Regresos acumulados',amount:c.regs,baseLabel:'Cartera inicial',base:num(w.initialAmount),target:regNext,gap:regGap,gapLabel:'Falta acumular',progress:regNext?c.regPct/regNext*100:100,form:'regresos',points:c.pReg})],
+  ['pass120',indicatorCard({title:'Pase de 120',rate:c.pasePct,amountLabel:'Pase registrado',amount:num(w.pase120),baseLabel:'Cartera 120',base:num(w.cartera120),target:paseNext,gap:paseGap,gapLabel:'Reducir pase en',progress:paseNext&&c.pasePct?paseNext/c.pasePct*100:100,form:'pase',points:c.pPase})],
+  ['visits',indicatorCard({title:'Visitas · cartera inicial',rate:cv.pct,amountLabel:'Clientes visitados',amount:cv.visited,amountType:'count',baseLabel:'Clientes en cartera',base:cv.total,baseType:'count',target:visitTarget,gap:visitGap,gapLabel:'Visitas para la meta',gapType:'count',progress:visitTarget?cv.pct/visitTarget*100:100,points:money(prize),badgeLabel:'Premio'})]
+ ].filter(([key])=>visible[key]!==false).map(([,card])=>card);
+ $('#dashboardIndicators').innerHTML=indicators.join('')||'<div class="empty-state">No hay indicadores visibles. Actívalos en Configuraciones → Dashboard.</div>';
  $('#dashboardResult').innerHTML=`<div class="result-heading"><div><span class="eyebrow">DESGLOSE DEL RESULTADO</span><h2>Proyección de la semana</h2></div><button class="btn secondary edit" data-form="manu">Editar MANU</button></div><div class="result-metrics">${metric('Puntos de eficiencia',c.pEff)+metric('Puntos de regresos',c.pReg)+metric('Puntos de pase 120',c.pPase)+metric('Puntos KPI',c.points)+metric('LIQI',money(c.liqi))+metric('MANU',money(w.manu))+metric('Premio por visitas',money(prize))+metric(w.status==='Cerrada'?'Comisión total':'Comisión total proyectada',money(total))}</div>`;
 }
 function renderSettings(){
@@ -83,7 +85,11 @@ function renderSettings(){
  (s.regTiers||defaults.settings.regTiers).forEach((value,i)=>f.elements.namedItem(`regTier${i+1}`).value=(value*100).toFixed(2));
  (s.paseTiers||defaults.settings.paseTiers).forEach((value,i)=>f.elements.namedItem(`paseTier${i+1}`).value=(value*100).toFixed(2));
  (s.liqiAmounts||defaults.settings.liqiAmounts).forEach((value,i)=>f.elements.namedItem(`liqiAmount${i}`).value=value);
+ $$('#dashboardSettingsForm [name="dashboardIndicator"]').forEach(input=>input.checked=(s.dashboardIndicators||defaults.settings.dashboardIndicators)[input.value]!==false);
 }
+function applyTheme(){let theme=state.settings.theme==='dark'?'dark':'light',button=$('#themeToggle');document.documentElement.dataset.theme=theme;document.documentElement.style.colorScheme=theme;document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#0b0d10':'#f4f5f6';button.innerHTML=theme==='dark'?'<span aria-hidden="true">☼</span><span class="theme-label">Claro</span>':'<span aria-hidden="true">☾</span><span class="theme-label">Oscuro</span>';button.setAttribute('aria-label',`Cambiar a modo ${theme==='dark'?'claro':'oscuro'}`);button.setAttribute('aria-pressed',String(theme==='dark'))}
+async function toggleTheme(){state.settings.theme=state.settings.theme==='dark'?'light':'dark';applyTheme();await save()}
+async function saveDashboardSettings(event){event.preventDefault();state.settings.dashboardIndicators=Object.fromEntries($$('#dashboardSettingsForm [name="dashboardIndicator"]').map(input=>[input.value,input.checked]));await save();renderDashboard();toast('Vista del Dashboard guardada')}
 async function saveSettings(event){
  event.preventDefault();let fd=new FormData($('#settingsForm')),number=name=>{let value=fd.get(name);return typeof value==='string'&&value.trim()!==''?Number(value):NaN},percent=name=>number(name)/100;
  let effTiers=[1,2,3,4].map(i=>percent(`effTier${i}`)),regTiers=[1,2,3,4].map(i=>percent(`regTier${i}`)),paseTiers=[1,2,3].map(i=>percent(`paseTier${i}`)),liqiAmounts=Array.from({length:10},(_,i)=>number(`liqiAmount${i}`));
@@ -124,13 +130,17 @@ function setPage(id){
 }
 function openMenu(){document.body.classList.add('menu-open');$('#menuBackdrop').hidden=false;$('#sideMenu').setAttribute('aria-hidden','false');$('#menuToggle').setAttribute('aria-expanded','true')}
 function closeMenu(){document.body.classList.remove('menu-open');$('#menuBackdrop').hidden=true;$('#sideMenu').setAttribute('aria-hidden','true');$('#menuToggle').setAttribute('aria-expanded','false')}
+function setSettingsPanel(id){$$('[data-settings-tab]').forEach(button=>{let active=button.dataset.settingsTab===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});$$('[data-settings-panel]').forEach(panel=>panel.hidden=panel.dataset.settingsPanel!==id)}
+function setSettingsSegment(id){$$('[data-settings-segment]').forEach(button=>{let active=button.dataset.settingsSegment===id;button.classList.toggle('active',active);button.setAttribute('aria-selected',String(active))});$$('[data-segment-panel]').forEach(panel=>panel.hidden=panel.dataset.segmentPanel!==id)}
 function wire(){
  $$('.side-link').forEach(button=>button.onclick=()=>setPage(button.dataset.page));$('#menuToggle').onclick=openMenu;$('#menuClose').onclick=closeMenu;$('#menuBackdrop').onclick=closeMenu;document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
  $$('.sub').forEach(button=>button.onclick=()=>{$$('.sub').forEach(item=>item.classList.remove('active'));button.classList.add('active');renderTools()});
+ $$('[data-settings-tab]').forEach(button=>button.onclick=()=>setSettingsPanel(button.dataset.settingsTab));
+ $$('[data-settings-segment]').forEach(button=>button.onclick=()=>setSettingsSegment(button.dataset.settingsSegment));
  $('#search').addEventListener('input',renderClients);$('#clientFilters').addEventListener('input',renderClients);$('#clientFilters').addEventListener('change',renderClients);
  $('#importFile').onchange=e=>{let file=e.target.files[0];if(file)importFile(file);e.target.value=''};$('#exportBtn').onclick=exportData;
  $('#dashboard').addEventListener('click',event=>{let button=event.target.closest('.edit');if(button?.dataset.form)openForm(button.dataset.form)});
- $('#dashboardEdit').onclick=()=>openForm('cobranza');$('#closeWeek').onclick=closeWeek;$('#settingsForm').onsubmit=saveSettings;
+ $('#dashboardEdit').onclick=()=>openForm('cobranza');$('#closeWeek').onclick=closeWeek;$('#settingsForm').onsubmit=saveSettings;$('#dashboardSettingsForm').onsubmit=saveDashboardSettings;$('#themeToggle').onclick=toggleTheme;
  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;$('#installBtn').classList.remove('hidden')});$('#installBtn').onclick=()=>deferredPrompt?.prompt();
 }
 (async()=>{state=await getState();wire();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js')})();
