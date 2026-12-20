@@ -24,7 +24,7 @@ Los datos se guardan localmente en IndexedDB del navegador. Usa siempre el mismo
 ## Importación
 - CSV funciona sin conexión.
 - XLSX requiere que la librería SheetJS se haya cargado desde internet al menos una vez. Si no está disponible, usa CSV.
-- La importación reconoce `Referencia` o `Número de Cliente` como identificador, y `Nombre` o `Nombre completo` como nombre. También reconoce variantes acentuadas de `Tipo de Cartera`, `Producto Cuenta`, `Número de crédito`, saldos, mora, ciudad y última respuesta.
+- La importación reconoce `Número de Cliente`, `Referencia`, `Número de crédito` o `DUI` como identificador (en ese orden), y requiere `Nombre` o `Nombre completo`. También reconoce variantes acentuadas de `Tipo de Cartera`, `Producto Cuenta`, saldos, mora, ciudad y última respuesta.
 - El aviso de importación distingue clientes nuevos, actualizados y filas omitidas por falta de identificador o nombre.
 - Las columnas `ID_Cliente`, `Visitado` y `Semana_Visitado` son administradas por la aplicación y no se sobrescriben al actualizar una referencia existente.
 - El resumen de saldo total usa la columna opcional `Saldo_Total`. Si el archivo no la incluye, Cartera indica “Sin dato”.
