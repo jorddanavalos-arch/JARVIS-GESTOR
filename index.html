@@ -26,6 +26,10 @@
   </button>
   <button id="installBtn" class="ghost hidden">Instalar</button>
 </header>
+<div id="updateNotice" class="update-notice" role="status" hidden>
+  <span>Hay una nueva versión de la aplicación disponible.</span>
+  <button id="updateNow" class="btn" type="button">Actualizar ahora</button>
+</div>
 <main>
 <section id="dashboard" class="page active">
  <div class="toolbar">
@@ -97,27 +101,16 @@
   <div class="settings-actions"><button class="btn" type="submit">Guardar configuraciones</button></div>
    </form>
   </div>
-  <div class="segment-panel empty-state" data-segment-panel="90" hidden>
-   <b>Gestor de mora 90</b><p>Panel reservado. Sus métricas y parámetros se definirán en una etapa posterior.</p>
-  </div>
-  <div class="segment-panel empty-state" data-segment-panel="60" hidden>
-   <b>Gestor de mora 60</b><p>Panel reservado. Sus métricas y parámetros se definirán en una etapa posterior.</p>
-  </div>
-  <div class="segment-panel empty-state" data-segment-panel="30" hidden>
-   <b>Gestor de mora 30</b><p>Panel reservado. Sus métricas y parámetros se definirán en una etapa posterior.</p>
-  </div>
+  <div class="segment-panel" data-segment-panel="90" hidden></div>
+  <div class="segment-panel" data-segment-panel="60" hidden></div>
+  <div class="segment-panel" data-segment-panel="30" hidden></div>
  </section>
  <section class="settings-panel" role="tabpanel" data-settings-panel="dashboard" hidden>
   <article class="settings-card dashboard-preferences">
-   <h2>Indicadores visibles</h2>
-   <p>Elige cuáles tarjetas de métricas aparecen en el Dashboard. Los cálculos y datos se conservan aunque ocultes una tarjeta.</p>
+   <h2>Personalizar Dashboard</h2>
+   <p>Cambia nombres, visibilidad, orden y tamaño de las tarjetas. Los cambios se guardan en este dispositivo.</p>
    <form id="dashboardSettingsForm">
-    <div class="indicator-options">
-     <label class="setting-check"><input type="checkbox" name="dashboardIndicator" value="efficiency"><span>Eficiencia de cobranza</span></label>
-     <label class="setting-check"><input type="checkbox" name="dashboardIndicator" value="regressions"><span>Regresos</span></label>
-     <label class="setting-check"><input type="checkbox" name="dashboardIndicator" value="pass120"><span>Pase de 120</span></label>
-     <label class="setting-check"><input type="checkbox" name="dashboardIndicator" value="visits"><span>Visitas · cartera inicial</span></label>
-    </div>
+    <div id="dashboardCustomization"></div>
     <div class="settings-actions"><button class="btn" type="submit">Guardar vista del Dashboard</button></div>
    </form>
   </article>
